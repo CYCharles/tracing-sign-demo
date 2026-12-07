@@ -1,0 +1,11 @@
+{
+  "name": "描红签名示例",
+  "appid": "",
+  "description": "tracing-sign 的独立使用示例",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "vueVersion": "2",
+  "mp-weixin": { "appid": "", "setting": { "es6": true }, "usingComponents": true },
+  "h5": { "title": "描红签名示例", "router": { "mode": "hash", "base": "./" } },
+  "uniStatistics": { "enable": false }
+}
