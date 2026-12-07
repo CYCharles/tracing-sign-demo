@@ -1,7 +1,7 @@
 """Package the paid uni-app x release and its self-contained demo."""
 
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from zipfile import ZIP_DEFLATED, ZipFile
 
 
@@ -73,7 +73,7 @@ def plugin_files(guide):
     files["package.json"] = json_text(metadata)
     files["readme.md"] = guide
     files["changelog.md"] = (PLUGIN / "changelog.md").read_bytes()
-    return {(PLUGIN_PREFIX / name).as_posix(): data for name, data in files.items()}
+    return files
 
 
 def demo_files():
@@ -110,7 +110,15 @@ def demo_files():
 
 
 def write_archive(file, entries):
+    folders = {
+        folder.as_posix()
+        for name in entries
+        for folder in PurePosixPath(name).parents
+        if folder.parts
+    }
     with ZipFile(file, "w", compression=ZIP_DEFLATED) as archive:
+        for folder in sorted(folders):
+            archive.writestr(folder + "/", b"")
         for name, content in sorted(entries.items()):
             archive.writestr(name, content)
     with ZipFile(file) as archive:
@@ -124,7 +132,8 @@ def main():
     guide = (ROOT / "docs" / "uni-app-x.md").read_text(encoding="utf-8")
     release = plugin_files(guide)
     write_archive(OUTPUT / "tracing-sign.zip", release)
-    write_archive(OUTPUT / "tracing-sign-x-demo.zip", release | demo_files())
+    demo_plugin = {(PLUGIN_PREFIX / name).as_posix(): data for name, data in release.items()}
+    write_archive(OUTPUT / "tracing-sign-x-demo.zip", demo_plugin | demo_files())
     (OUTPUT / "readme.md").write_text(guide, encoding="utf-8")
 
 
